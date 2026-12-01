@@ -18,8 +18,8 @@ namespace IndustryMaster
         private readonly World _world;
         private readonly EntityQuery _trucks;
         private readonly Dictionary<Entity, FullLoadingSaveSystem.Load> _loads;
-        private readonly Dictionary<Entity, int> _planned;
-        private readonly List<Cleanup> _cleanup;
+        private readonly Dictionary<Entity, FullLoadingSaveSystem.Load> _planned;
+        private readonly Dictionary<(Entity Payer, Resource Resource, int Amount), DeliveryGroup> _groups;
         private readonly HashSet<(Entity Vehicle, Entity Payer, Resource Resource)> _completed;
         private FieldInfo _deliveryQueue;
         private uint _lastCleanup;
@@ -27,9 +27,10 @@ namespace IndustryMaster
         internal FullLoading(World world)
         {
             _world = world;
-            _loads = world.GetOrCreateSystemManaged<FullLoadingSaveSystem>().Loads;
-            _planned = new Dictionary<Entity, int>();
-            _cleanup = new List<Cleanup>();
+            var save = world.GetOrCreateSystemManaged<FullLoadingSaveSystem>();
+            _loads = save.Loads;
+            _planned = save.Planned;
+            _groups = new Dictionary<(Entity, Resource, int), DeliveryGroup>();
             _completed = new HashSet<(Entity, Entity, Resource)>();
             _trucks = world.EntityManager.CreateEntityQuery(new EntityQueryDesc
             {
@@ -44,45 +45,60 @@ namespace IndustryMaster
             var queue = (NativeQueue<DeliveryTruckAISystem.DeliveredStack>)_deliveryQueue.GetValue(job);
             // An actual pickup begins a new load cycle, including return loads of the
             // same resource. Partial deliveries alone never trigger another refill.
-            _cleanup.Clear();
+            _groups.Clear();
             _completed.Clear();
             using (var items = queue.ToArray(Allocator.Temp))
                 foreach (var item in items)
                 {
                     if (item.amount < 0)
-                    { _loads.Remove(item.vehicle); _planned[item.vehicle] = (int)Math.Min(int.MaxValue, -(long)item.amount); }
-                    else if (item.amount > 0 && !item.buildingUpkeep && !item.moneyRefund)
                     {
-                        var em = _world.EntityManager;
-                        Entity payer = ResolveCompany(item.costPayer), target = ResolveCompany(item.target);
-                        if (payer == Entity.Null || target == Entity.Null || !em.HasBuffer<CurrentTrading>(payer)) continue;
-                        Entity root = em.HasComponent<Controller>(item.vehicle) ? em.GetComponentData<Controller>(item.vehicle).m_Controller : item.vehicle;
-                        if (!_completed.Add((root, payer, item.resource))) continue;
-                        long original = 0;
-                        bool boosted = false;
-                        if (em.HasBuffer<LayoutElement>(root))
-                            foreach (var part in em.GetBuffer<LayoutElement>(root, true))
-                                AccumulateLoad(part.m_Vehicle, item.resource, ref original, ref boosted);
-                        if (original == 0) AccumulateLoad(item.vehicle, item.resource, ref original, ref boosted);
-                        if (!boosted || original <= 0 || original > int.MaxValue) continue;
-
-                        // The game exposes the original amount but not a vehicle ID on the order.
-                        // Leave ambiguous bookings untouched rather than clearing another delivery.
-                        CurrentTrading? match = null;
-                        foreach (var record in em.GetBuffer<CurrentTrading>(payer, true))
-                        {
-                            if (record.m_TradingResource != item.resource ||
-                                Math.Abs((long)record.m_TradingResourceAmount) != original) continue;
-                            if (match.HasValue) { match = null; break; }
-                            match = record;
-                        }
-                        if (match.HasValue && !_cleanup.Exists(x => x.Company == payer && SameRecord(x.Record, match.Value)))
-                            _cleanup.Add(new Cleanup
+                        _loads.Remove(item.vehicle);
+                        _planned.Remove(item.vehicle);
+                        if (item.resource != Resource.NoResource && item.resource != Resource.Money)
+                            _planned[item.vehicle] = new FullLoadingSaveSystem.Load
                             {
-                                Company = payer, Record = match.Value, Vehicle = item.vehicle, Root = root
-                            });
+                                Resource = item.resource,
+                                Booked = (int)Math.Min(int.MaxValue, -(long)item.amount)
+                            };
                     }
+                    else if (item.amount > 0 && !item.buildingUpkeep && !item.moneyRefund)
+                        RegisterDelivery(item);
                 }
+        }
+        private void RegisterDelivery(DeliveryTruckAISystem.DeliveredStack item)
+        {
+            var em = _world.EntityManager;
+            Entity payer = ResolveCompany(item.costPayer);
+            if (payer == Entity.Null || ResolveCompany(item.target) == Entity.Null || !em.HasBuffer<CurrentTrading>(payer))
+                return;
+
+            Entity root = em.HasComponent<Controller>(item.vehicle)
+                ? em.GetComponentData<Controller>(item.vehicle).m_Controller : item.vehicle;
+            if (root == Entity.Null) root = item.vehicle;
+            var completion = (root, payer, item.resource);
+            if (_completed.Contains(completion)) return;
+
+            long original = 0;
+            bool boosted = false;
+            if (em.HasBuffer<LayoutElement>(root))
+                foreach (var part in em.GetBuffer<LayoutElement>(root, true))
+                    AccumulateLoad(part.m_Vehicle, item.resource, ref original, ref boosted);
+            if (original == 0) AccumulateLoad(item.vehicle, item.resource, ref original, ref boosted);
+            if (!boosted || original <= 0 || original > int.MaxValue) return;
+
+            var key = (payer, item.resource, (int)original);
+            if (!_groups.TryGetValue(key, out var group))
+            {
+                group = new DeliveryGroup();
+                foreach (var record in em.GetBuffer<CurrentTrading>(payer, true))
+                    if (MatchesBooking(record, item.resource, (int)original))
+                        group.Bookings.Add(record);
+                _groups.Add(key, group);
+            }
+
+            if (group.Bookings.Count == 0) return;
+            group.Deliveries.Add((item.vehicle, root));
+            _completed.Add(completion);
         }
         private void AccumulateLoad(Entity vehicle, Resource resource, ref long booked, ref bool boosted)
         {
@@ -101,20 +117,41 @@ namespace IndustryMaster
         internal void FinishActions()
         {
             var em = _world.EntityManager;
-            foreach (var item in _cleanup)
+            foreach (var pair in _groups)
             {
-                if (!em.Exists(item.Company) || !em.HasBuffer<CurrentTrading>(item.Company)) continue;
-                var records = em.GetBuffer<CurrentTrading>(item.Company);
-                // If native settlement already removed the booking, there is nothing left to clear.
+                var key = pair.Key;
+                var group = pair.Value;
+                // No vehicle ID is exposed on CurrentTrading. The whole group has to be accounted
+                // for before removing any same-sized order, including ones native settlement cleared.
+                if (group.Deliveries.Count == 0 || group.Deliveries.Count != group.Bookings.Count ||
+                    !em.Exists(key.Payer) || !em.HasBuffer<CurrentTrading>(key.Payer)) continue;
+                var records = em.GetBuffer<CurrentTrading>(key.Payer);
+                var remaining = new List<int>();
                 for (int i = 0; i < records.Length; i++)
-                    if (SameRecord(item.Record, records[i]))
-                    { records.RemoveAt(i); break; }
-                MarkSettled(item.Vehicle, item.Record.m_TradingResource);
-                if (em.HasBuffer<LayoutElement>(item.Root))
-                    foreach (var part in em.GetBuffer<LayoutElement>(item.Root, true))
-                        MarkSettled(part.m_Vehicle, item.Record.m_TradingResource);
+                {
+                    var record = records[i];
+                    if (!MatchesBooking(record, key.Resource, key.Amount)) continue;
+                    int before = group.Bookings.FindIndex(candidate => SameRecord(candidate, record));
+                    if (before < 0)
+                    {
+                        remaining = null;
+                        break;
+                    }
+                    group.Bookings.RemoveAt(before);
+                    remaining.Add(i);
+                }
+                if (remaining == null) continue;
+
+                for (int i = remaining.Count - 1; i >= 0; i--) records.RemoveAt(remaining[i]);
+                foreach (var delivery in group.Deliveries)
+                {
+                    MarkSettled(delivery.Vehicle, key.Resource);
+                    if (em.HasBuffer<LayoutElement>(delivery.Root))
+                        foreach (var part in em.GetBuffer<LayoutElement>(delivery.Root, true))
+                            MarkSettled(part.m_Vehicle, key.Resource);
+                }
             }
-            _cleanup.Clear();
+            _groups.Clear();
             FillCurrentBatch();
         }
         private void MarkSettled(Entity vehicle, Resource resource)
@@ -145,7 +182,8 @@ namespace IndustryMaster
                         int capacity = data.m_CargoCapacity;
                         if (capacity <= 0 || (data.m_TransportedResources & truck.m_Resource) == 0) continue;
                         if (_loads.TryGetValue(entity, out var previous) && previous.Resource == truck.m_Resource) continue;
-                        int booked = _planned.TryGetValue(entity, out int planned) ? planned : Math.Max(0, truck.m_Amount);
+                        int booked = _planned.TryGetValue(entity, out var planned) && planned.Resource == truck.m_Resource
+                            ? planned.Booked : Math.Max(0, truck.m_Amount);
                         _planned.Remove(entity);
                         int extra = Math.Max(0, capacity - Math.Max(0, truck.m_Amount));
                         _loads[entity] = new FullLoadingSaveSystem.Load
@@ -166,13 +204,22 @@ namespace IndustryMaster
                 _lastCleanup = frame;
                 var deleted = new List<Entity>();
                 foreach (Entity entity in _loads.Keys) if (!em.Exists(entity) || em.HasComponent<Deleted>(entity)) deleted.Add(entity);
-                foreach (Entity entity in deleted) { _loads.Remove(entity); _planned.Remove(entity); }
+                foreach (Entity entity in deleted) _loads.Remove(entity);
+                deleted.Clear();
+                foreach (Entity entity in _planned.Keys) if (!em.Exists(entity) || em.HasComponent<Deleted>(entity)) deleted.Add(entity);
+                foreach (Entity entity in deleted) _planned.Remove(entity);
             }
         }
         public void Dispose() { if (_world.IsCreated) _trucks.Dispose(); }
+        private static bool MatchesBooking(CurrentTrading record, Resource resource, int amount)
+            => record.m_TradingResource == resource && Math.Abs((long)record.m_TradingResourceAmount) == amount;
         private static bool SameRecord(CurrentTrading a, CurrentTrading b) => a.m_TradingResource == b.m_TradingResource
             && a.m_TradingResourceAmount == b.m_TradingResourceAmount && a.m_TradingStartFrameIndex == b.m_TradingStartFrameIndex
             && a.m_OutsideConnectionType == b.m_OutsideConnectionType;
-        private sealed class Cleanup { public Entity Company, Vehicle, Root; public CurrentTrading Record; }
+        private sealed class DeliveryGroup
+        {
+            internal readonly List<CurrentTrading> Bookings = new List<CurrentTrading>();
+            internal readonly List<(Entity Vehicle, Entity Root)> Deliveries = new List<(Entity, Entity)>();
+        }
     }
 }
