@@ -169,6 +169,7 @@ namespace IndustryMaster
                 _ready = true;
                 updateSystem.UpdateAt<InventorySystem>(SystemUpdatePhase.GameSimulation);
                 updateSystem.UpdateAt<SettingsApplySystem>(SystemUpdatePhase.MainLoop);
+                updateSystem.UpdateAt<FullLoadingSaveSystem>(SystemUpdatePhase.GameSimulation);
                 updateSystem.UpdateAt<VirtualCompanyIncomeSystem>(SystemUpdatePhase.GameSimulation);
                 updateSystem.UpdateBefore<VacantCompanies, PropertyProcessingSystem>(SystemUpdatePhase.GameSimulation);
                 Log.Info("IndustryMaster 1.0 loaded for 1.6.4f1 with company move-ins, zero-income support and virtual income in the profit row.");
