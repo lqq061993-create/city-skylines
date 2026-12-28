@@ -1,0 +1,86 @@
+{
+  "application": "Blender 4.3.2",
+  "game_editor": "untested",
+  "assets": {
+    "RedPlumLite": {
+      "fbx": {
+        "file_version": 7500,
+        "centimeters_per_unit": 1,
+        "y_up": true,
+        "raw_size_cm_xyz": [
+          566.6724,
+          445.6994,
+          474.7604
+        ],
+        "name": "RedPlumLite",
+        "triangles": 8424,
+        "vertices": 13212,
+        "dimensions_m_whd": [
+          5.66672,
+          4.45699,
+          4.7476
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0
+      },
+      "glb": {
+        "name": "RedPlumLite",
+        "triangles": 6132,
+        "vertices": 10347,
+        "dimensions_m_whd": [
+          5.66672,
+          4.45699,
+          4.7476
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0
+      }
+    },
+    "RedPlumBloom": {
+      "fbx": {
+        "file_version": 7500,
+        "centimeters_per_unit": 1,
+        "y_up": true,
+        "raw_size_cm_xyz": [
+          567.6945,
+          446.4884,
+          464.1018
+        ],
+        "name": "RedPlumBloom",
+        "triangles": 17120,
+        "vertices": 26825,
+        "dimensions_m_whd": [
+          5.67694,
+          4.46488,
+          4.64102
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0
+      },
+      "glb": {
+        "name": "RedPlumBloom",
+        "triangles": 13888,
+        "vertices": 24066,
+        "dimensions_m_whd": [
+          5.67694,
+          4.46488,
+          4.64102
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0
+      }
+    }
+  }
+}
