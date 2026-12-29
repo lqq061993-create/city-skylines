@@ -1,0 +1,88 @@
+{
+  "application": "Blender 4.3.2",
+  "game_editor": "untested",
+  "assets": {
+    "YulanLite": {
+      "fbx": {
+        "file_version": 7500,
+        "centimeters_per_unit": 1,
+        "y_up": true,
+        "raw_size_cm_xyz": [
+          740.0,
+          750.0,
+          685.0
+        ],
+        "name": "YulanLite",
+        "triangles": 8944,
+        "vertices": 12131,
+        "dimensions_m_whd": [
+          7.4,
+          7.5,
+          6.85
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0,
+        "reversed_cutout_triangles": 1839
+      },
+      "glb": {
+        "name": "YulanLite",
+        "triangles": 7105,
+        "vertices": 11938,
+        "dimensions_m_whd": [
+          7.4,
+          7.5,
+          6.85
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0
+      }
+    },
+    "YulanBloom": {
+      "fbx": {
+        "file_version": 7500,
+        "centimeters_per_unit": 1,
+        "y_up": true,
+        "raw_size_cm_xyz": [
+          740.0,
+          750.0,
+          685.0
+        ],
+        "name": "YulanBloom",
+        "triangles": 17657,
+        "vertices": 26146,
+        "dimensions_m_whd": [
+          7.4,
+          7.5,
+          6.85
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0,
+        "reversed_cutout_triangles": 3953
+      },
+      "glb": {
+        "name": "YulanBloom",
+        "triangles": 13704,
+        "vertices": 22710,
+        "dimensions_m_whd": [
+          7.4,
+          7.5,
+          6.85
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0
+      }
+    }
+  }
+}

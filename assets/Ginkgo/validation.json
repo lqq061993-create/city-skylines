@@ -1,0 +1,88 @@
+{
+  "application": "Blender 4.3.2",
+  "game_editor": "untested",
+  "assets": {
+    "GinkgoLite": {
+      "fbx": {
+        "file_version": 7500,
+        "centimeters_per_unit": 1,
+        "y_up": true,
+        "raw_size_cm_xyz": [
+          1060.0,
+          1300.0,
+          1000.0
+        ],
+        "name": "GinkgoLite",
+        "triangles": 8791,
+        "vertices": 11686,
+        "dimensions_m_whd": [
+          10.6,
+          13.0,
+          10.0
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0,
+        "reversed_cutout_triangles": 2246
+      },
+      "glb": {
+        "name": "GinkgoLite",
+        "triangles": 6545,
+        "vertices": 10237,
+        "dimensions_m_whd": [
+          10.6,
+          13.0,
+          10.0
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0
+      }
+    },
+    "GinkgoGold": {
+      "fbx": {
+        "file_version": 7500,
+        "centimeters_per_unit": 1,
+        "y_up": true,
+        "raw_size_cm_xyz": [
+          1060.0,
+          1300.0,
+          1000.0
+        ],
+        "name": "GinkgoGold",
+        "triangles": 16868,
+        "vertices": 19538,
+        "dimensions_m_whd": [
+          10.6,
+          13.0,
+          10.0
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0,
+        "reversed_cutout_triangles": 3470
+      },
+      "glb": {
+        "name": "GinkgoGold",
+        "triangles": 13398,
+        "vertices": 18033,
+        "dimensions_m_whd": [
+          10.6,
+          13.0,
+          10.0
+        ],
+        "base_z_m": 0.0,
+        "meshes": 1,
+        "materials": 1,
+        "uv_layers": 1,
+        "degenerate_triangles": 0
+      }
+    }
+  }
+}
