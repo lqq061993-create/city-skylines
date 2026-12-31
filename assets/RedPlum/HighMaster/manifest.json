@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "original_name": "红梅_盛花高模.glb",
+  "output": "RedPlumBloomHigh.glb",
+  "bytes": 67514056,
+  "sha256": "569e5f6ec2efc1e040c85224b3f153d5c5b5dc4a4317591fe6affecc29506bb6",
+  "part_size": 3145728,
+  "parts": [
+    {
+      "file": "parts/RedPlumBloomHigh.glb.001",
+      "bytes": 3145728,
+      "sha256": "94c75b43946f6abad72c3d3bc83dc6b151b419cd922b3ab27c61935cffa4be2f"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.002",
+      "bytes": 3145728,
+      "sha256": "3a959e15072464737c6197880bc83e64e4eff93707af80690721367e3e10664b"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.003",
+      "bytes": 3145728,
+      "sha256": "677653f0ebc76e6ff4ef5b98f8fef9ab43c76660e96dcb9659da916d0325e977"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.004",
+      "bytes": 3145728,
+      "sha256": "69fadb5a1b42e40cb0ae034894067494b98c72824e65373e7f92c030aaed812d"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.005",
+      "bytes": 3145728,
+      "sha256": "eb2f9d0d27db61f881440c999cf17d3d6a9fb25332c99283abd4fc313002d2a1"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.006",
+      "bytes": 3145728,
+      "sha256": "8104a1491586284253c7b83c3038877ebfe1f9c4677e214e657effd8675d29bd"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.007",
+      "bytes": 3145728,
+      "sha256": "0a3166656b206d359f459d47a475f26d39ed2d759574c6aec96fc59e1e2d6210"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.008",
+      "bytes": 3145728,
+      "sha256": "3dc2b52a7b376078aa30409e2a66790c864435d34200d6164ff286166d9a2845"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.009",
+      "bytes": 3145728,
+      "sha256": "9d55701951cadbef8fb0afe0ac46b0fed586a903b6ac0c14dce82bcf937cd255"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.010",
+      "bytes": 3145728,
+      "sha256": "1852afe92c6497ba7d427bacf72feb5a76af7fa03e12cab07ddf0555a3cccb68"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.011",
+      "bytes": 3145728,
+      "sha256": "cac4250b75eee7a2a3893ef19369517d8002b24ccc9a5effd8d6f8db399e2882"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.012",
+      "bytes": 3145728,
+      "sha256": "923a40411e5430bca540f015aab4e9002aff87c8ed20f9a5b23245912976022c"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.013",
+      "bytes": 3145728,
+      "sha256": "37e60009281ed9a56765f934716ab629bd62641b591c2e52875aad1ed1f5b93c"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.014",
+      "bytes": 3145728,
+      "sha256": "bc544e3f72e76d39fa8256b015d6b1d75a09e195bd275689231c5c6fc846aee7"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.015",
+      "bytes": 3145728,
+      "sha256": "e70e68b42d5421dab47961dd41461200153621c078e0e99c357175db601f1161"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.016",
+      "bytes": 3145728,
+      "sha256": "49a43bc4e33a79703ba338dadf88d3d7ae30c5c27d9273f0edebd48d3fccf177"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.017",
+      "bytes": 3145728,
+      "sha256": "bf0a90cd0c4c1d99cda9172ec66cead84cdcc80013cb0e89ae14a47a5c4898b3"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.018",
+      "bytes": 3145728,
+      "sha256": "a42c06b94660aef5876948538cdcd6f4a0f0035e9e029cfdc8cb406eec4de985"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.019",
+      "bytes": 3145728,
+      "sha256": "92973b5d55c2b657925e624682ee573d1852648686d0fe0aa2e6e4fed687bef5"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.020",
+      "bytes": 3145728,
+      "sha256": "3ef071e9129f4118440b854696f24b7be51aa1f95a1552381a3f95cbe11994dd"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.021",
+      "bytes": 3145728,
+      "sha256": "c18105ae933bdfe2f8894923afc711d77ad0be861a80014c58e81f0ad23f1fdc"
+    },
+    {
+      "file": "parts/RedPlumBloomHigh.glb.022",
+      "bytes": 1453768,
+      "sha256": "28c1f73d6b441082bc60cc6a6a318a966f191459ade8ec1c34f46ff1420543be"
+    }
+  ],
+  "model": {
+    "gltf_version": "2.0",
+    "mesh_definitions": 32,
+    "mesh_instances": 3234,
+    "unique_mesh_triangles": 1631536,
+    "instanced_triangles": 13333584,
+    "embedded_images": 5
+  }
+}
